@@ -31,16 +31,16 @@ export default function WordList() {
       <div className="space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold font-serif">Word Library</h1>
+            <h1 className="text-3xl font-bold font-serif">単語ライブラリ</h1>
             <p className="text-muted-foreground">
-              Browse and search the complete vocabulary database
+              全単語データベースの閲覧・検索
             </p>
           </div>
           
           <div className="relative w-full md:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search words or meanings..." 
+              placeholder="単語や意味を検索..." 
               className="pl-9 bg-background"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -52,10 +52,10 @@ export default function WordList() {
           <Table>
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead className="w-[180px] font-semibold">Word</TableHead>
-                <TableHead className="w-[100px] font-semibold">Type</TableHead>
-                <TableHead className="font-semibold">Meaning</TableHead>
-                <TableHead className="hidden md:table-cell font-semibold">Example</TableHead>
+                <TableHead className="w-[180px] font-semibold">単語</TableHead>
+                <TableHead className="w-[100px] font-semibold">品詞</TableHead>
+                <TableHead className="font-semibold">意味</TableHead>
+                <TableHead className="hidden md:table-cell font-semibold">例文</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -67,7 +67,7 @@ export default function WordList() {
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary" className="font-mono text-xs">
-                        {data.noun !== "-" ? "noun" : "adj"}
+                        {data.noun !== "-" ? "名詞" : "形容詞"}
                       </Badge>
                     </TableCell>
                     <TableCell>{data.meaning}</TableCell>
@@ -79,7 +79,7 @@ export default function WordList() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                    No words found matching "{search}"
+                    "{search}" に一致する単語が見つかりませんでした
                   </TableCell>
                 </TableRow>
               )}
@@ -88,7 +88,7 @@ export default function WordList() {
         </div>
         
         <div className="text-sm text-muted-foreground text-center">
-          Showing {filteredWords.length} of {Object.keys(WORD_DATABASE).length} words
+          全 {Object.keys(WORD_DATABASE).length} 語中 {filteredWords.length} 語を表示
         </div>
       </div>
     </Layout>

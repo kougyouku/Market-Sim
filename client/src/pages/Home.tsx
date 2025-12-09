@@ -20,15 +20,15 @@ export default function Home() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold font-serif text-foreground mb-2">
-              Welcome back, Scholar
+              お帰りなさい、学習者さん
             </h1>
             <p className="text-muted-foreground">
-              Ready to expand your vocabulary today?
+              今日も語彙力を高めましょう！
             </p>
           </div>
           <Link href="/learn">
             <Button size="lg" className="group">
-              Start Daily Session
+              今日の学習を始める
               <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
             </Button>
           </Link>
@@ -38,33 +38,33 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatsCard
             icon={Target}
-            label="Words Mastered"
+            label="習得した単語"
             value={wordsLearned}
-            subValue={`of ${totalWords} total`}
+            subValue={`全 ${totalWords} 語中`}
             color="text-blue-600"
             bgColor="bg-blue-50 dark:bg-blue-900/20"
           />
           <StatsCard
             icon={Flame}
-            label="Day Streak"
+            label="連続学習日数"
             value={streakDays}
-            subValue="Keep it up!"
+            subValue="その調子！"
             color="text-orange-600"
             bgColor="bg-orange-50 dark:bg-orange-900/20"
           />
           <StatsCard
             icon={Trophy}
-            label="Accuracy"
+            label="正答率"
             value={`${accuracy}%`}
-            subValue="Last 7 days"
+            subValue="過去7日間"
             color="text-yellow-600"
             bgColor="bg-yellow-50 dark:bg-yellow-900/20"
           />
           <StatsCard
             icon={Clock}
-            label="Time Spent"
+            label="学習時間"
             value="2.5h"
-            subValue="This week"
+            subValue="今週"
             color="text-purple-600"
             bgColor="bg-purple-50 dark:bg-purple-900/20"
           />
@@ -74,8 +74,8 @@ export default function Home() {
           {/* Main Chart Area (Mock) */}
           <Card className="lg:col-span-2 border-none shadow-md bg-white/50 backdrop-blur-sm dark:bg-card/50">
             <CardHeader>
-              <CardTitle>Learning Progress</CardTitle>
-              <CardDescription>Your activity over the last 30 days</CardDescription>
+              <CardTitle>学習の進捗</CardTitle>
+              <CardDescription>過去30日間のアクティビティ</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="h-[300px] flex items-end justify-between gap-2 pt-4">
@@ -94,8 +94,8 @@ export default function Home() {
                 ))}
               </div>
               <div className="flex justify-between mt-4 text-xs text-muted-foreground">
-                <span>30 days ago</span>
-                <span>Today</span>
+                <span>30日前</span>
+                <span>今日</span>
               </div>
             </CardContent>
           </Card>
@@ -107,15 +107,15 @@ export default function Home() {
               <div className="absolute bottom-0 left-0 -mb-4 -ml-4 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
               
               <CardHeader>
-                <CardTitle className="text-lg">Daily Goal</CardTitle>
+                <CardTitle className="text-lg">今日の目標</CardTitle>
                 <CardDescription className="text-primary-foreground/80">
-                  Review 20 words to maintain your streak
+                  連続記録を維持するために20語復習しましょう
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="mb-4">
                   <div className="flex justify-between text-sm mb-2 font-medium">
-                    <span>Progress</span>
+                    <span>進捗</span>
                     <span>5 / 20</span>
                   </div>
                   <div className="h-2 bg-black/20 rounded-full overflow-hidden">
@@ -124,7 +124,7 @@ export default function Home() {
                 </div>
                 <Link href="/learn">
                   <Button variant="secondary" className="w-full font-semibold shadow-none border-0">
-                    Continue Learning
+                    学習を続ける
                   </Button>
                 </Link>
               </CardContent>
@@ -132,8 +132,8 @@ export default function Home() {
 
             <Card className="border-none shadow-sm">
               <CardHeader>
-                <CardTitle className="text-lg">Weakest Words</CardTitle>
-                <CardDescription>Focus on improving these</CardDescription>
+                <CardTitle className="text-lg">苦手な単語</CardTitle>
+                <CardDescription>これらを重点的に復習しましょう</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 {[

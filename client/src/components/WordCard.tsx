@@ -34,13 +34,13 @@ export function WordCard({ word, data, isFlipped, onFlip }: WordCardProps) {
           
           <div className="text-center space-y-4">
              <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium tracking-wider uppercase">
-               English
+               英語
              </span>
              <h2 className="text-5xl md:text-6xl font-bold font-serif text-foreground tracking-tight">
                {word}
              </h2>
              <p className="text-muted-foreground text-sm mt-4 italic">
-               Click to reveal meaning
+               クリックして意味を表示
              </p>
           </div>
           
@@ -60,7 +60,7 @@ export function WordCard({ word, data, isFlipped, onFlip }: WordCardProps) {
 
           <div className="flex-1 flex flex-col justify-center space-y-6">
             <div>
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Meaning</span>
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">意味</span>
               <p className="text-2xl font-medium font-serif text-primary mt-1">
                 {data.meaning}
               </p>
@@ -68,13 +68,13 @@ export function WordCard({ word, data, isFlipped, onFlip }: WordCardProps) {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Noun</span>
+                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">名詞形</span>
                  <p className="text-lg font-mono text-foreground mt-1">
                    {data.noun !== "-" ? data.noun : <span className="text-muted-foreground">-</span>}
                  </p>
               </div>
               <div>
-                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Adjective</span>
+                 <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">形容詞形</span>
                  <p className="text-lg font-mono text-foreground mt-1">
                    {data.adjective !== "-" ? data.adjective : <span className="text-muted-foreground">-</span>}
                  </p>
@@ -82,7 +82,7 @@ export function WordCard({ word, data, isFlipped, onFlip }: WordCardProps) {
             </div>
 
             <div className="bg-muted/30 p-4 rounded-lg border border-border/50">
-               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">Example</span>
+               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">例文</span>
                <p className="text-lg text-foreground italic font-serif leading-relaxed">
                  "{data.example}"
                </p>

@@ -18,10 +18,10 @@ interface LayoutProps {
 }
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/learn", label: "Study Mode", icon: BookOpen },
-  { href: "/quiz", label: "Quiz", icon: Brain },
-  { href: "/words", label: "Word List", icon: Library },
+  { href: "/", label: "ダッシュボード", icon: LayoutDashboard },
+  { href: "/learn", label: "学習モード", icon: BookOpen },
+  { href: "/quiz", label: "クイズ", icon: Brain },
+  { href: "/words", label: "単語リスト", icon: Library },
 ];
 
 export function Layout({ children }: LayoutProps) {
@@ -71,11 +71,11 @@ export function Layout({ children }: LayoutProps) {
       <div className="p-4 border-t border-sidebar-border">
         <div className="bg-sidebar-accent/50 rounded-lg p-4">
           <p className="text-xs font-medium text-muted-foreground mb-1">
-            Current Level
+            現在のレベル
           </p>
           <div className="flex items-baseline gap-1">
             <span className="text-2xl font-bold font-serif text-sidebar-foreground">B2</span>
-            <span className="text-xs text-muted-foreground">Upper Intermediate</span>
+            <span className="text-xs text-muted-foreground">準上級</span>
           </div>
           <div className="w-full bg-background h-1.5 rounded-full mt-2 overflow-hidden">
             <div className="bg-primary h-full rounded-full" style={{ width: '65%' }}></div>

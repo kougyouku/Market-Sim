@@ -102,15 +102,15 @@ export default function QuizPage() {
               <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Trophy className="w-10 h-10 text-primary" />
               </div>
-              <CardTitle className="text-4xl font-serif mb-2">Vocabulary Quiz</CardTitle>
+              <CardTitle className="text-4xl font-serif mb-2">語彙力クイズ</CardTitle>
               <p className="text-muted-foreground">
-                Test your knowledge with {TOTAL_QUESTIONS} questions.
-                Identify the correct word for each meaning.
+                {TOTAL_QUESTIONS}問のクイズで知識を試しましょう。
+                意味に合う正しい単語を選んでください。
               </p>
             </CardHeader>
             <CardContent>
               <Button size="lg" onClick={startQuiz} className="w-full md:w-auto px-12 h-12 text-lg">
-                Start Quiz
+                クイズを開始
               </Button>
             </CardContent>
           </Card>
@@ -120,10 +120,10 @@ export default function QuizPage() {
           <div className="space-y-8">
             <div className="flex items-center justify-between mb-4">
               <span className="font-mono text-sm text-muted-foreground">
-                Question {questionIndex + 1}/{TOTAL_QUESTIONS}
+                第 {questionIndex + 1} 問 / 全 {TOTAL_QUESTIONS} 問
               </span>
               <span className="font-mono text-sm font-bold text-primary">
-                Score: {score}
+                スコア: {score}
               </span>
             </div>
             
@@ -188,27 +188,27 @@ export default function QuizPage() {
               <div className="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Trophy className="w-12 h-12 text-yellow-600" />
               </div>
-              <CardTitle className="text-4xl font-serif mb-2">Quiz Complete!</CardTitle>
+              <CardTitle className="text-4xl font-serif mb-2">クイズ終了！</CardTitle>
               <p className="text-xl text-muted-foreground mb-4">
-                You scored <span className="font-bold text-foreground">{score}</span> out of {TOTAL_QUESTIONS}
+                スコア: {TOTAL_QUESTIONS} 点中 <span className="font-bold text-foreground">{score}</span> 点
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="p-4 bg-muted rounded-lg max-w-sm mx-auto">
                 <p className="text-sm text-muted-foreground">
-                  {score >= 8 ? "Outstanding! You're a vocabulary master." : 
-                   score >= 5 ? "Good job! Keep practicing." : 
-                   "Keep studying, you'll get there!"}
+                  {score >= 8 ? "素晴らしい！あなたは語彙マスターです。" : 
+                   score >= 5 ? "よくできました！この調子で続けましょう。" : 
+                   "諦めずに学習を続けましょう！"}
                 </p>
               </div>
               
               <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
                 <Button size="lg" onClick={startQuiz} className="gap-2">
                   <RefreshCw className="w-4 h-4" />
-                  Try Again
+                  もう一度挑戦
                 </Button>
                 <Button variant="outline" size="lg" onClick={() => window.location.href = "/"}>
-                  Back to Dashboard
+                  ダッシュボードに戻る
                 </Button>
               </div>
             </CardContent>

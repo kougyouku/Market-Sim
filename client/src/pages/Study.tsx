@@ -63,8 +63,8 @@ export default function Learn() {
       <div className="max-w-2xl mx-auto space-y-8 flex flex-col min-h-[80vh]">
         <div className="space-y-4">
           <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <span>Word {currentIndex + 1} of {wordList.length}</span>
-            <span>{Math.round(progress)}% Complete</span>
+            <span>{wordList.length} 語中 {currentIndex + 1} 語目</span>
+            <span>{Math.round(progress)}% 完了</span>
           </div>
           <Progress value={progress} className="h-2" />
         </div>
@@ -98,7 +98,7 @@ export default function Learn() {
              onClick={() => handleNext(false)}
            >
              <XCircle className="w-5 h-5 mr-2" />
-             Still learning
+             まだ覚える
            </Button>
            
            <Button 
@@ -108,12 +108,12 @@ export default function Learn() {
              onClick={() => handleNext(true)}
            >
              <CheckCircle2 className="w-5 h-5 mr-2" />
-             Got it
+             覚えた
            </Button>
         </div>
         
         <div className="text-center text-xs text-muted-foreground">
-          Press <kbd className="px-1 py-0.5 rounded bg-muted border font-mono">Space</kbd> to flip, <kbd className="px-1 py-0.5 rounded bg-muted border font-mono">Arrows</kbd> to navigate
+          Spaceキーで裏返す、矢印キーで移動
         </div>
       </div>
     </Layout>
