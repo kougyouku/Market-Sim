@@ -1,3 +1,5 @@
+// ... (previous static data remains the same)
+
 export interface WordData {
   meaning: string;
   noun: string;
@@ -8,8 +10,6 @@ export interface WordData {
 
 export type WordDatabase = Record<string, WordData>;
 
-// In a real app, this would be 5000+ words. 
-// For this prototype, we include a representative sample across levels.
 export const WORD_DATABASE: WordDatabase = {
     // A1 - Beginner
     "apple": { "meaning": "リンゴ", "noun": "apple", "adjective": "-", "example": "I ate an apple for breakfast.", "level": "A1" },
@@ -84,17 +84,34 @@ export const WORD_DATABASE: WordDatabase = {
 // We'll use a simple in-memory store backed by LocalStorage for the prototype.
 
 const STORAGE_KEY = "lexicon_my_wordbook";
+const USER_WORDS_KEY = "lexicon_user_words_data";
 
 export const getMyWords = (): string[] => {
   const stored = localStorage.getItem(STORAGE_KEY);
   return stored ? JSON.parse(stored) : [];
 };
 
-export const addToMyWords = (word: string) => {
+export const getUserWordData = (): Record<string, WordData> => {
+  const stored = localStorage.getItem(USER_WORDS_KEY);
+  return stored ? JSON.parse(stored) : {};
+}
+
+export const getAllWords = (): WordDatabase => {
+  const userWords = getUserWordData();
+  return { ...WORD_DATABASE, ...userWords };
+}
+
+export const addToMyWords = (word: string, data?: WordData) => {
   const words = getMyWords();
   if (!words.includes(word)) {
     words.push(word);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(words));
+  }
+  
+  if (data) {
+     const userWords = getUserWordData();
+     userWords[word] = data;
+     localStorage.setItem(USER_WORDS_KEY, JSON.stringify(userWords));
   }
 };
 

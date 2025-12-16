@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { Layout } from "@/components/Layout";
-import { WORD_DATABASE } from "@/lib/data";
+import { getAllWords } from "@/lib/data";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import {
@@ -15,16 +15,17 @@ import { Badge } from "@/components/ui/badge";
 
 export default function WordList() {
   const [search, setSearch] = useState("");
+  const allWords = getAllWords();
   
   const filteredWords = useMemo(() => {
     const term = search.toLowerCase();
-    return Object.entries(WORD_DATABASE).filter(([word, data]) => {
+    return Object.entries(allWords).filter(([word, data]) => {
       return (
         word.toLowerCase().includes(term) ||
         data.meaning.includes(term)
       );
     });
-  }, [search]);
+  }, [search, allWords]);
 
   const getLevelColor = (level: string) => {
     switch (level) {
@@ -45,7 +46,7 @@ export default function WordList() {
           <div>
             <h1 className="text-3xl font-bold font-serif">単語ライブラリ</h1>
             <p className="text-muted-foreground">
-              全単語データベースの閲覧・検索 ({Object.keys(WORD_DATABASE).length}語)
+              全単語データベースの閲覧・検索 ({Object.keys(allWords).length}語)
             </p>
           </div>
           
@@ -106,7 +107,7 @@ export default function WordList() {
         </div>
         
         <div className="text-sm text-muted-foreground text-center">
-          全 {Object.keys(WORD_DATABASE).length} 語中 {filteredWords.length} 語を表示
+          全 {Object.keys(allWords).length} 語中 {filteredWords.length} 語を表示
         </div>
       </div>
     </Layout>

@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import { Layout } from "@/components/Layout";
-import { WORD_DATABASE, addToMyWords, isMyWord } from "@/lib/data";
+import { getAllWords, addToMyWords, isMyWord, WordData } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, XCircle, RefreshCw, Trophy, Bookmark, BookmarkCheck } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, Trophy, Bookmark, BookmarkCheck, Play } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface Question {
   target: string;
@@ -15,7 +16,8 @@ interface Question {
 }
 
 export default function QuizPage() {
-  const [gameState, setGameState] = useState<"start" | "playing" | "finished">("start");
+  const [gameState, setGameState] = useState<"setup" | "start" | "playing" | "finished">("setup");
+  const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [score, setScore] = useState(0);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -27,18 +29,35 @@ export default function QuizPage() {
   const TOTAL_QUESTIONS = 10;
 
   const startQuiz = () => {
-    // Generate questions
-    const allWords = Object.keys(WORD_DATABASE);
+    const allWordsData = getAllWords();
+    const allWordsList = Object.keys(allWordsData);
+    
+    // Filter by level
+    let candidateWords = allWordsList;
+    if (selectedLevel !== "all") {
+      candidateWords = candidateWords.filter(w => allWordsData[w].level === selectedLevel);
+    }
+
+    if (candidateWords.length < 5) { // Need at least enough for options
+        alert("このレベルの単語が不足しています（最低5語必要です）");
+        return;
+    }
+
     const newQuestions: Question[] = [];
     
     for (let i = 0; i < TOTAL_QUESTIONS; i++) {
-      const targetWord = allWords[Math.floor(Math.random() * allWords.length)];
-      const targetData = WORD_DATABASE[targetWord];
+      // Pick target
+      const targetWord = candidateWords[Math.floor(Math.random() * candidateWords.length)];
+      const targetData = allWordsData[targetWord];
       
-      // Get 3 distractors
+      // Get 3 distractors (can come from ANY level to make it harder/easier, but let's stick to same level for consistency or allow any?)
+      // Let's allow any word as distractor for better variety, or stick to candidateWords if we want strict level isolation.
+      // Let's stick to candidateWords if possible, else fallback to allWords
+      const distractorSource = candidateWords.length >= 4 ? candidateWords : allWordsList;
+
       const distractors: string[] = [];
       while (distractors.length < 3) {
-        const randomWord = allWords[Math.floor(Math.random() * allWords.length)];
+        const randomWord = distractorSource[Math.floor(Math.random() * distractorSource.length)];
         if (randomWord !== targetWord && !distractors.includes(randomWord)) {
           distractors.push(randomWord);
         }
@@ -59,7 +78,7 @@ export default function QuizPage() {
     setGameState("playing");
     setSelectedAnswer(null);
     setIsAnswered(false);
-    setBookmarkedWords([]); // Reset local session bookmarks
+    setBookmarkedWords([]); 
   };
 
   const handleAnswer = (answer: string) => {
@@ -94,12 +113,18 @@ export default function QuizPage() {
             });
         }
       }
-    }, 2000); // Slightly longer delay to allow time to bookmark
+    }, 2000); 
   };
 
   const handleBookmark = (word: string, e: React.MouseEvent) => {
-    e.stopPropagation(); // Prevent triggering answer if clicking bookmark
-    addToMyWords(word);
+    e.stopPropagation();
+    // Need to find data for this word. Since we have getAllWords, we can grab it.
+    // However, addToMyWords expects data ONLY if it's new to the global list. 
+    // If it's already in global list (which it is, since we are quizzing on it), 
+    // we don't strictly need to pass data, but passing it updates the user-store copy if needed.
+    const allWords = getAllWords();
+    addToMyWords(word, allWords[word]);
+    
     setBookmarkedWords(prev => [...prev, word]);
     toast({
       title: "保存しました",
@@ -112,29 +137,58 @@ export default function QuizPage() {
   return (
     <Layout>
       <div className="max-w-2xl mx-auto flex flex-col min-h-[80vh] justify-center">
+        {gameState === "setup" && (
+             <Card className="text-center p-8 border-none shadow-lg">
+                <CardHeader>
+                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Trophy className="w-10 h-10 text-primary" />
+                </div>
+                <CardTitle className="text-4xl font-serif mb-2">語彙力クイズ</CardTitle>
+                <p className="text-muted-foreground">
+                    レベルを選択してクイズを開始してください。
+                </p>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="flex justify-center">
+                        <Select value={selectedLevel} onValueChange={setSelectedLevel}>
+                            <SelectTrigger className="w-[200px]">
+                                <SelectValue placeholder="レベルを選択" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">すべて (All Levels)</SelectItem>
+                                <SelectItem value="A1">A1 (初級)</SelectItem>
+                                <SelectItem value="A2">A2 (初級後半)</SelectItem>
+                                <SelectItem value="B1">B1 (中級)</SelectItem>
+                                <SelectItem value="B2">B2 (中級後半)</SelectItem>
+                                <SelectItem value="C1">C1 (上級)</SelectItem>
+                                <SelectItem value="C2">C2 (熟達)</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <Button size="lg" onClick={startQuiz} className="w-full md:w-auto px-12 h-12 text-lg">
+                        <Play className="w-4 h-4 mr-2" />
+                        クイズを開始
+                    </Button>
+                </CardContent>
+            </Card>
+        )}
+
         {gameState === "start" && (
-          <Card className="text-center p-8 border-none shadow-lg">
-            <CardHeader>
-              <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Trophy className="w-10 h-10 text-primary" />
-              </div>
-              <CardTitle className="text-4xl font-serif mb-2">語彙力クイズ</CardTitle>
-              <p className="text-muted-foreground">
-                {TOTAL_QUESTIONS}問のクイズで知識を試しましょう。
-                意味に合う正しい単語を選んでください。
-              </p>
-            </CardHeader>
-            <CardContent>
-              <Button size="lg" onClick={startQuiz} className="w-full md:w-auto px-12 h-12 text-lg">
-                クイズを開始
-              </Button>
-            </CardContent>
-          </Card>
+            // Fallback state, mostly unused now as we go setup -> playing
+             <Card className="text-center p-8 border-none shadow-lg">
+                <CardContent>
+                    <Button onClick={() => setGameState("setup")}>セットアップに戻る</Button>
+                </CardContent>
+            </Card>
         )}
 
         {gameState === "playing" && questions.length > 0 && (
           <div className="space-y-8">
             <div className="flex items-center justify-between mb-4">
+              <Button variant="ghost" size="sm" onClick={() => setGameState("setup")} className="p-0 h-auto hover:bg-transparent hover:text-primary">
+                    ← 終了
+              </Button>
               <span className="font-mono text-sm text-muted-foreground">
                 第 {questionIndex + 1} 問 / 全 {TOTAL_QUESTIONS} 問
               </span>
@@ -161,7 +215,7 @@ export default function QuizPage() {
                   const isBookmarked = isMyWord(option) || bookmarkedWords.includes(option);
 
                   let variant = "outline";
-                  let className = "h-16 text-lg font-serif justify-start px-6 hover:bg-muted relative group pr-12"; // Added pr-12 for bookmark button space
+                  let className = "h-16 text-lg font-serif justify-start px-6 hover:bg-muted relative group pr-12"; 
                   
                   if (isAnswered) {
                     if (isTarget) {
@@ -195,7 +249,6 @@ export default function QuizPage() {
                         )}
                       </Button>
                       
-                      {/* Bookmark Button - Only show if answered or on hover */}
                       {(isAnswered || true) && (
                         <Button
                           size="icon"
@@ -214,11 +267,6 @@ export default function QuizPage() {
                 })}
               </CardContent>
             </Card>
-            {isAnswered && (
-                <div className="text-center text-sm text-muted-foreground animate-in fade-in">
-                    単語の横のマークをクリックするとmy単語帳に保存できます
-                </div>
-            )}
           </div>
         )}
 

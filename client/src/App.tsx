@@ -9,6 +9,7 @@ import Learn from "@/pages/Study";
 import QuizPage from "@/pages/QuizPage";
 import WordList from "@/pages/WordList";
 import MyWordbook from "@/pages/MyWordbook";
+import WordRegistration from "@/pages/WordRegistration";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/quiz" component={QuizPage} />
       <Route path="/words" component={WordList} />
       <Route path="/my-words" component={MyWordbook} />
+      <Route path="/add-word" component={WordRegistration} />
       <Route component={NotFound} />
     </Switch>
   );
