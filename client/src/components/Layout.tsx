@@ -6,7 +6,7 @@ import {
   LayoutDashboard, 
   Library, 
   Menu, 
-  X,
+  Bookmark,
   GraduationCap
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { href: "/learn", label: "学習モード", icon: BookOpen },
   { href: "/quiz", label: "クイズ", icon: Brain },
   { href: "/words", label: "単語リスト", icon: Library },
+  { href: "/my-words", label: "my単語帳", icon: Bookmark },
 ];
 
 export function Layout({ children }: LayoutProps) {

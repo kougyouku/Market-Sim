@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
 import { Layout } from "@/components/Layout";
-import { WORD_DATABASE } from "@/lib/data";
+import { WORD_DATABASE, addToMyWords, isMyWord } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { CheckCircle2, XCircle, RefreshCw, Trophy } from "lucide-react";
+import { CheckCircle2, XCircle, RefreshCw, Trophy, Bookmark, BookmarkCheck } from "lucide-react";
 import confetti from "canvas-confetti";
+import { useToast } from "@/hooks/use-toast";
 
 interface Question {
   target: string;
@@ -20,6 +21,8 @@ export default function QuizPage() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState(false);
+  const [bookmarkedWords, setBookmarkedWords] = useState<string[]>([]);
+  const { toast } = useToast();
 
   const TOTAL_QUESTIONS = 10;
 
@@ -56,6 +59,7 @@ export default function QuizPage() {
     setGameState("playing");
     setSelectedAnswer(null);
     setIsAnswered(false);
+    setBookmarkedWords([]); // Reset local session bookmarks
   };
 
   const handleAnswer = (answer: string) => {
@@ -90,8 +94,20 @@ export default function QuizPage() {
             });
         }
       }
-    }, 1500);
+    }, 2000); // Slightly longer delay to allow time to bookmark
   };
+
+  const handleBookmark = (word: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent triggering answer if clicking bookmark
+    addToMyWords(word);
+    setBookmarkedWords(prev => [...prev, word]);
+    toast({
+      title: "保存しました",
+      description: `"${word}" をmy単語帳に追加しました。`,
+    });
+  };
+
+  const currentQuestion = questions[questionIndex];
 
   return (
     <Layout>
@@ -132,17 +148,20 @@ export default function QuizPage() {
             <Card className="border-none shadow-md overflow-hidden">
               <div className="bg-primary/5 p-8 text-center border-b border-primary/10">
                 <h3 className="text-xl md:text-2xl font-medium text-foreground leading-relaxed">
-                  "{questions[questionIndex].meaning}"
+                  "{currentQuestion.meaning}"
                 </h3>
               </div>
               
               <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                {questions[questionIndex].options.map((option: string, idx: number) => {
+                {currentQuestion.options.map((option: string, idx: number) => {
                   const isSelected = selectedAnswer === option;
-                  const isTarget = option === questions[questionIndex].target;
+                  const isTarget = option === currentQuestion.target;
                   
+                  // Check if already in my wordbook or just bookmarked in this session
+                  const isBookmarked = isMyWord(option) || bookmarkedWords.includes(option);
+
                   let variant = "outline";
-                  let className = "h-16 text-lg font-serif justify-start px-6 hover:bg-muted";
+                  let className = "h-16 text-lg font-serif justify-start px-6 hover:bg-muted relative group pr-12"; // Added pr-12 for bookmark button space
                   
                   if (isAnswered) {
                     if (isTarget) {
@@ -157,28 +176,49 @@ export default function QuizPage() {
                   }
 
                   return (
-                    <Button
-                      key={idx}
-                      variant="outline"
-                      className={className}
-                      onClick={() => handleAnswer(option)}
-                      disabled={isAnswered}
-                    >
-                      <span className="mr-3 text-sm font-sans text-muted-foreground opacity-70">
-                        {String.fromCharCode(65 + idx)}.
-                      </span>
-                      {option}
-                      {isAnswered && isTarget && (
-                        <CheckCircle2 className="ml-auto w-5 h-5 text-green-600" />
+                    <div key={idx} className="relative">
+                      <Button
+                        variant="outline"
+                        className={className + " w-full"}
+                        onClick={() => handleAnswer(option)}
+                        disabled={isAnswered}
+                      >
+                        <span className="mr-3 text-sm font-sans text-muted-foreground opacity-70">
+                          {String.fromCharCode(65 + idx)}.
+                        </span>
+                        {option}
+                        {isAnswered && isTarget && (
+                          <CheckCircle2 className="ml-auto w-5 h-5 text-green-600" />
+                        )}
+                        {isAnswered && isSelected && !isTarget && (
+                          <XCircle className="ml-auto w-5 h-5 text-red-600" />
+                        )}
+                      </Button>
+                      
+                      {/* Bookmark Button - Only show if answered or on hover */}
+                      {(isAnswered || true) && (
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className={`absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 z-10 transition-opacity ${
+                            isBookmarked ? "opacity-100 text-amber-500" : "opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-amber-500"
+                          }`}
+                          onClick={(e) => handleBookmark(option, e)}
+                          title="my単語帳に追加"
+                        >
+                          {isBookmarked ? <BookmarkCheck className="w-5 h-5" /> : <Bookmark className="w-5 h-5" />}
+                        </Button>
                       )}
-                      {isAnswered && isSelected && !isTarget && (
-                        <XCircle className="ml-auto w-5 h-5 text-red-600" />
-                      )}
-                    </Button>
+                    </div>
                   );
                 })}
               </CardContent>
             </Card>
+            {isAnswered && (
+                <div className="text-center text-sm text-muted-foreground animate-in fade-in">
+                    単語の横のマークをクリックするとmy単語帳に保存できます
+                </div>
+            )}
           </div>
         )}
 

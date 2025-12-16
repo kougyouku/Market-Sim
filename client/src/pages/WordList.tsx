@@ -26,6 +26,18 @@ export default function WordList() {
     });
   }, [search]);
 
+  const getLevelColor = (level: string) => {
+    switch (level) {
+      case "A1": return "bg-green-100 text-green-700 border-green-200";
+      case "A2": return "bg-emerald-100 text-emerald-700 border-emerald-200";
+      case "B1": return "bg-blue-100 text-blue-700 border-blue-200";
+      case "B2": return "bg-indigo-100 text-indigo-700 border-indigo-200";
+      case "C1": return "bg-purple-100 text-purple-700 border-purple-200";
+      case "C2": return "bg-pink-100 text-pink-700 border-pink-200";
+      default: return "bg-gray-100 text-gray-700 border-gray-200";
+    }
+  };
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -33,7 +45,7 @@ export default function WordList() {
           <div>
             <h1 className="text-3xl font-bold font-serif">単語ライブラリ</h1>
             <p className="text-muted-foreground">
-              全単語データベースの閲覧・検索
+              全単語データベースの閲覧・検索 ({Object.keys(WORD_DATABASE).length}語)
             </p>
           </div>
           
@@ -52,6 +64,7 @@ export default function WordList() {
           <Table>
             <TableHeader className="bg-muted/50">
               <TableRow>
+                <TableHead className="w-[80px] font-semibold">レベル</TableHead>
                 <TableHead className="w-[180px] font-semibold">単語</TableHead>
                 <TableHead className="w-[100px] font-semibold">品詞</TableHead>
                 <TableHead className="font-semibold">意味</TableHead>
@@ -62,6 +75,11 @@ export default function WordList() {
               {filteredWords.length > 0 ? (
                 filteredWords.map(([word, data]) => (
                   <TableRow key={word} className="group hover:bg-muted/30">
+                    <TableCell>
+                      <Badge variant="outline" className={`${getLevelColor(data.level)} border font-mono`}>
+                        {data.level}
+                      </Badge>
+                    </TableCell>
                     <TableCell className="font-medium font-serif text-lg text-primary">
                       {word}
                     </TableCell>
@@ -78,7 +96,7 @@ export default function WordList() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
+                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
                     "{search}" に一致する単語が見つかりませんでした
                   </TableCell>
                 </TableRow>
