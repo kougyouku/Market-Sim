@@ -16,7 +16,23 @@ export default function Home() {
 
   return (
     <Layout>
+      <Card className="mb-6">
+        <CardHeader>
+          <CardTitle>Market-Simとは？</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>
+            市場の仕組みを操作しながら学ぶシミュレーターです。
+            価格・需要・利益がどう変化するかを体感できます。
+          </p>
+          <Button onClick={() => setScenario("basic")}>
+            まずは基本シナリオを試す
+          </Button>
+        </CardContent>
+      </Card>
+
       <div className="space-y-8">
+
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold font-serif text-foreground mb-2">
