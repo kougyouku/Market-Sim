@@ -1,13 +1,76 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+
 import { Layout } from "@/components/Layout";
-import { getAllWords, addToMyWords, isMyWord, WordData } from "@/lib/data";
+import { getAllWords, addToMyWords, isMyWord, } from "@/lib/data";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, XCircle, RefreshCw, Trophy, Bookmark, BookmarkCheck, Play } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+const saveAnswerHistory = (
+  word: string,
+  result: "correct" | "incorrect"
+) => {
+  const key = "wordHistory";
+  const raw = localStorage.getItem(key);
+  const history = raw ? JSON.parse(raw) : {};
+
+  if (!history[word]) {
+    history[word] = { answers: [] };
+  }
+
+  history[word].answers.unshift({
+    result,
+    timestamp: Date.now(),
+  });
+
+  // 直近10件だけ残す
+  history[word].answers = history[word].answers.slice(0, 10);
+
+  localStorage.setItem(key, JSON.stringify(history));
+};
+
+
+const getWordHistory = (word?: string) => {
+  if (!word) return null;
+
+  const raw = localStorage.getItem("wordHistory");
+  if (!raw) return null;
+
+  const history = JSON.parse(raw);
+  return history[word] ?? null;
+};
+
+const getAccuracy = (word: string): number | null => {
+  const raw = localStorage.getItem("wordHistory");
+  if (!raw) return null;
+
+  const history = JSON.parse(raw);
+  const answers = history[word]?.answers;
+  if (!answers || answers.length === 0) return null;
+
+  const correctCount = answers.filter(
+    (a: any) => a.result === "correct"
+  ).length;
+
+  return Math.round((correctCount / answers.length) * 100);
+};
+
+const formatTimeAgo = (timestamp: number) => {
+  const diffMs = Date.now() - timestamp;
+  const sec = Math.floor(diffMs / 1000);
+  if (sec < 60) return "たった今";
+
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min}分前`;
+
+  const hour = Math.floor(min / 60);
+  if (hour < 24) return `${hour}時間前`;
+
+  return `${Math.floor(hour / 24)}日前`;
+};
 
 interface Question {
   target: string;
@@ -15,9 +78,27 @@ interface Question {
   options: string[];
 }
 
+const getWeakWords = (threshold = 60) => {
+  const raw = localStorage.getItem("wordHistory");
+  if (!raw) return [];
+
+  const history = JSON.parse(raw);
+
+  return Object.keys(history).filter(word => {
+    const acc = getAccuracy(word);
+    return acc !== null && acc < threshold;
+  });
+};
+
 export default function QuizPage() {
   const [gameState, setGameState] = useState<"setup" | "start" | "playing" | "finished">("setup");
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [quizMode, setQuizMode] = useState<
+    "normal" | "weak" | "lastIncorrect"
+  >("normal");
+
+
+
   const [score, setScore] = useState(0);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -38,6 +119,13 @@ export default function QuizPage() {
       candidateWords = candidateWords.filter(w => allWordsData[w].level === selectedLevel);
     }
 
+    if (quizMode === "weak") {
+      const weakWords = getWeakWords(60);
+      if (weakWords.length > 0) {
+        candidateWords = weakWords;
+      }
+    }
+
     if (candidateWords.length < 5) { // Need at least enough for options
         alert("このレベルの単語が不足しています（最低5語必要です）");
         return;
@@ -47,7 +135,17 @@ export default function QuizPage() {
     
     for (let i = 0; i < TOTAL_QUESTIONS; i++) {
       // Pick target
-      const targetWord = candidateWords[Math.floor(Math.random() * candidateWords.length)];
+      const source =
+        selectedLevel === "all"
+          ? candidateWords
+          : candidateWords.filter(
+              w => allWordsData[w].level === selectedLevel
+            );
+
+
+      const targetWord =
+        source[Math.floor(Math.random() * source.length)];
+
       const targetData = allWordsData[targetWord];
       
       // Get 3 distractors (can come from ANY level to make it harder/easier, but let's stick to same level for consistency or allow any?)
@@ -83,18 +181,25 @@ export default function QuizPage() {
 
   const handleAnswer = (answer: string) => {
     if (isAnswered) return;
-    
+
     setSelectedAnswer(answer);
     setIsAnswered(true);
-    
+
     const isCorrect = answer === questions[questionIndex].target;
+
+    // ★ 履歴保存
+    saveAnswerHistory(
+      questions[questionIndex].target,
+      isCorrect ? "correct" : "incorrect"
+    );
+
     if (isCorrect) {
       setScore(prev => prev + 1);
       confetti({
         particleCount: 30,
         spread: 50,
         origin: { y: 0.7 },
-        colors: ['#FFD700', '#4CAF50']
+        colors: ["#FFD700", "#4CAF50"],
       });
     }
 
@@ -106,15 +211,16 @@ export default function QuizPage() {
       } else {
         setGameState("finished");
         if (score > 7) {
-            confetti({
-                particleCount: 100,
-                spread: 70,
-                origin: { y: 0.6 }
-            });
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+          });
         }
       }
-    }, 2000); 
+    }, 2000);
   };
+
 
   const handleBookmark = (word: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -133,6 +239,15 @@ export default function QuizPage() {
   };
 
   const currentQuestion = questions[questionIndex];
+  const history = currentQuestion
+    ? getWordHistory(currentQuestion.target)
+    : null;
+
+  const accuracy = currentQuestion
+  ? getAccuracy(currentQuestion.target)
+  : null;
+
+
 
   return (
     <Layout>
@@ -165,6 +280,19 @@ export default function QuizPage() {
                             </SelectContent>
                         </Select>
                     </div>
+                  <div className="flex justify-center">
+                    <Select value={quizMode} onValueChange={setQuizMode}>
+                      <SelectTrigger className="w-[200px]">
+                        <SelectValue placeholder="出題モード" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="normal">通常</SelectItem>
+                        <SelectItem value="weak">苦手単語</SelectItem>
+                        <SelectItem value="lastIncorrect">前回ミス</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
 
                     <Button size="lg" onClick={startQuiz} className="w-full md:w-auto px-12 h-12 text-lg">
                         <Play className="w-4 h-4 mr-2" />
@@ -203,7 +331,24 @@ export default function QuizPage() {
               <div className="bg-primary/5 p-8 text-center border-b border-primary/10">
                 <h3 className="text-xl md:text-2xl font-medium text-foreground leading-relaxed">
                   "{currentQuestion.meaning}"
-                </h3>
+               </h3>
+
+                
+                {lastAnswer && (
+                  <p className="text-xs text-muted-foreground mt-2">
+                    前回：
+                    {lastAnswer.result === "correct" ? "正解" : "不正解"}
+                    （{formatTimeAgo(lastAnswer.timestamp)}）
+                  </p>
+                )}
+
+               
+                {accuracy !== null && (
+                  <p className="text-xs text-muted-foreground mt-1">
+                    直近正答率：{accuracy}%
+                  </p>
+                )}
+
               </div>
               
               <CardContent className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -214,7 +359,6 @@ export default function QuizPage() {
                   // Check if already in my wordbook or just bookmarked in this session
                   const isBookmarked = isMyWord(option) || bookmarkedWords.includes(option);
 
-                  let variant = "outline";
                   let className = "h-16 text-lg font-serif justify-start px-6 hover:bg-muted relative group pr-12"; 
                   
                   if (isAnswered) {
@@ -304,5 +448,5 @@ export default function QuizPage() {
         )}
       </div>
     </Layout>
-  );
-}
+  );}
+

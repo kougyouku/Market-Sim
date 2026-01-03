@@ -1,9 +1,12 @@
-import { useState } from "react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { WordData } from "@/lib/data";
 import { motion, AnimatePresence } from "framer-motion";
 import { Volume2, RotateCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 interface WordCardProps {
   word: string;
@@ -21,7 +24,9 @@ export function WordCard({ word, data, isFlipped, onFlip }: WordCardProps) {
         animate={{ rotateY: isFlipped ? 180 : 0 }}
         transition={{ duration: 0.6, type: "spring", stiffness: 260, damping: 20 }}
       >
+
         {/* Front Face */}
+    
         <div
           className="absolute inset-0 w-full h-full bg-card rounded-2xl shadow-xl border border-border/50 p-8 flex flex-col items-center justify-center backface-hidden cursor-pointer"
           onClick={onFlip}
@@ -36,12 +41,28 @@ export function WordCard({ word, data, isFlipped, onFlip }: WordCardProps) {
              <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium tracking-wider uppercase">
                英語
              </span>
-             <h2 className="text-5xl md:text-6xl font-bold font-serif text-foreground tracking-tight">
-               {word}
-             </h2>
-             <p className="text-muted-foreground text-sm mt-4 italic">
-               クリックして意味を表示
-             </p>
+            <h2 className="text-5xl md:text-6xl font-bold font-serif text-foreground tracking-tight">
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="underline decoration-dotted cursor-help">
+                    {word}
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  <p className="text-sm italic">
+                    {data.example}
+                  </p>
+                </TooltipContent>
+
+              </Tooltip>
+            </h2>
+
+            <p className="text-muted-foreground text-sm italic">
+              クリック：意味を表示
+            </p>
+            <p className="text-muted-foreground text-sm italic">
+              ホバー：例文ヒント
+            </p>
           </div>
           
           <div className="absolute bottom-6 w-full flex justify-center">
