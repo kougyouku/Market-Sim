@@ -1,8 +1,8 @@
 import { useState, useMemo } from "react";
 import { Layout } from "@/components/Layout";
-import { getAllWords } from "@/lib/data";
+import { getAllWords, getWordProgress, updateWordNotes } from "@/lib/data";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, BookOpen, MessageSquare, History } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -12,10 +12,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function WordList() {
   const [search, setSearch] = useState("");
+  const [editingWord, setEditingWord] = useState<string | null>(null);
+  const [tempNotes, setTempNotes] = useState("");
+
   const allWords = getAllWords();
+  const progress = getWordProgress();
   
   const filteredWords = useMemo(() => {
     const term = search.toLowerCase();
@@ -27,13 +40,17 @@ export default function WordList() {
     });
   }, [search, allWords]);
 
+  const handleSaveNotes = () => {
+    if (editingWord) {
+      updateWordNotes(editingWord, tempNotes);
+      setEditingWord(null);
+    }
+  };
+
   const getLevelColor = (level: string) => {
     switch (level) {
       case "A1": return "bg-green-100 text-green-700 border-green-200";
-      case "A2": return "bg-emerald-100 text-emerald-700 border-emerald-200";
-      case "B1": return "bg-blue-100 text-blue-700 border-blue-200";
       case "B2": return "bg-indigo-100 text-indigo-700 border-indigo-200";
-      case "C1": return "bg-purple-100 text-purple-700 border-purple-200";
       case "C2": return "bg-pink-100 text-pink-700 border-pink-200";
       default: return "bg-gray-100 text-gray-700 border-gray-200";
     }
@@ -46,7 +63,7 @@ export default function WordList() {
           <div>
             <h1 className="text-3xl font-bold font-serif">単語ライブラリ</h1>
             <p className="text-muted-foreground">
-              全単語データベースの閲覧・検索 ({Object.keys(allWords).length}語)
+              「丸暗記」から「理解」へ。語源と自分のメモで深める。
             </p>
           </div>
           
@@ -67,47 +84,97 @@ export default function WordList() {
               <TableRow>
                 <TableHead className="w-[80px] font-semibold">レベル</TableHead>
                 <TableHead className="w-[180px] font-semibold">単語</TableHead>
-                <TableHead className="w-[100px] font-semibold">品詞</TableHead>
-                <TableHead className="font-semibold">意味</TableHead>
-                <TableHead className="hidden md:table-cell font-semibold">例文</TableHead>
+                <TableHead className="font-semibold">意味・語源</TableHead>
+                <TableHead className="w-[150px] font-semibold">学習状況</TableHead>
+                <TableHead className="w-[100px] font-semibold text-right">メモ</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredWords.length > 0 ? (
-                filteredWords.map(([word, data]) => (
+              {filteredWords.map(([word, data]) => {
+                const wordProgress = progress[word];
+                return (
                   <TableRow key={word} className="group hover:bg-muted/30">
                     <TableCell>
                       <Badge variant="outline" className={`${getLevelColor(data.level)} border font-mono`}>
                         {data.level}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-medium font-serif text-lg text-primary">
-                      {word}
+                    <TableCell>
+                      <div className="font-serif text-lg font-bold text-primary">{word}</div>
+                      <div className="text-xs text-muted-foreground italic truncate max-w-[150px]">
+                        {data.example}
+                      </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className="font-mono text-xs">
-                        {data.noun !== "-" ? "名詞" : "形容詞"}
-                      </Badge>
+                      <div className="font-medium text-foreground">{data.meaning}</div>
+                      {data.etymology && (
+                        <div className="mt-1 text-xs text-muted-foreground bg-muted/50 p-2 rounded">
+                          <span className="font-bold text-primary">語源: </span>
+                          {data.etymology.prefix && <span className="text-blue-600">{data.etymology.prefix} + </span>}
+                          {data.etymology.root && <span className="text-emerald-600">{data.etymology.root}</span>}
+                          {data.etymology.suffix && <span className="text-purple-600"> + {data.etymology.suffix}</span>}
+                          <p className="mt-1 leading-relaxed">{data.etymology.explanation}</p>
+                        </div>
+                      )}
                     </TableCell>
-                    <TableCell>{data.meaning}</TableCell>
-                    <TableCell className="hidden md:table-cell text-muted-foreground italic">
-                      "{data.example}"
+                    <TableCell>
+                      {wordProgress ? (
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 text-xs">
+                            <History className="w-3 h-3" />
+                            <span>定着度: {wordProgress.stabilityScore}%</span>
+                          </div>
+                          <div className="w-full bg-secondary h-1 rounded-full overflow-hidden">
+                            <div 
+                              className="bg-primary h-full transition-all" 
+                              style={{ width: `${wordProgress.stabilityScore}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">未学習</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon"
+                            onClick={() => {
+                              setEditingWord(word);
+                              setTempNotes(wordProgress?.userNotes || "");
+                            }}
+                          >
+                            <MessageSquare className={`w-4 h-4 ${wordProgress?.userNotes ? "text-primary fill-primary/10" : "text-muted-foreground"}`} />
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                          <DialogHeader>
+                            <DialogTitle className="font-serif text-2xl">{word} の学習メモ</DialogTitle>
+                          </DialogHeader>
+                          <div className="space-y-4 py-4">
+                            <p className="text-sm text-muted-foreground">
+                              紙の単語帳の余白のように、自分なりの覚え方や気づきを自由に書き込んでください。
+                            </p>
+                            <Textarea 
+                              value={tempNotes}
+                              onChange={(e) => setTempNotes(e.target.value)}
+                              placeholder="例：接頭辞un-は「否定」だから、limit（制限）がないという意味。宇宙のイメージで覚える。"
+                              className="min-h-[150px] font-sans text-base"
+                            />
+                            <Button className="w-full" onClick={handleSaveNotes}>
+                              メモを保存する
+                            </Button>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
                     </TableCell>
                   </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="h-24 text-center text-muted-foreground">
-                    "{search}" に一致する単語が見つかりませんでした
-                  </TableCell>
-                </TableRow>
-              )}
+                );
+              })}
             </TableBody>
           </Table>
-        </div>
-        
-        <div className="text-sm text-muted-foreground text-center">
-          全 {Object.keys(allWords).length} 語中 {filteredWords.length} 語を表示
         </div>
       </div>
     </Layout>
