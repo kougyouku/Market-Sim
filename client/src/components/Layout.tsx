@@ -20,9 +20,9 @@ interface LayoutProps {
 
 const NAV_ITEMS = [
   { href: "/", label: "ダッシュボード", icon: LayoutDashboard },
-  { href: "/learn", label: "学習モード", icon: BookOpen },
-  { href: "/quiz", label: "クイズ", icon: Brain },
-  { href: "/words", label: "単語リスト", icon: Library },
+  { href: "/study", label: "学習モード", icon: BookOpen },
+  { href: "/quiz", label: "理解クイズ", icon: Brain },
+  { href: "/words", label: "単語ライブラリ", icon: Library },
   { href: "/my-words", label: "my単語帳", icon: Bookmark },
   { href: "/add-word", label: "単語登録", icon: PlusCircle },
 ];
