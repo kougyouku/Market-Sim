@@ -1,14 +1,14 @@
 import { Layout } from "@/components/Layout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { WORD_DATABASE } from "@/lib/data";
+import { WORDS } from "@/lib/data";
 import { ArrowRight, Trophy, Clock, Target, Flame } from "lucide-react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export default function Home() {
-  const totalWords = Object.keys(WORD_DATABASE).length;
+  const totalWords = Object.keys(WORDS).length;
   // Mock data for dashboard
   const wordsLearned = 42;
   const streakDays = 5;
